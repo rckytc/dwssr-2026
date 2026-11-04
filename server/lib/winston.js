@@ -1,117 +1,127 @@
-//importando el core de winston
-import winston, {format} from 'winston';
-//importando bibliotecas de node
-import path from "node.path";
+
+// Importando el core de winston
+import winston, { format } from 'winston';
+//Importando bibliotecas de node
+
+// Importando bibliotecas de node
+import path from 'node:path';
 import fs from 'node:fs';
-//importando plug-in de winston
+
+
+// Importando plug-in de winston
 import DailyRotateFile from 'winston-daily-rotate-file';
 
-//desestructurar funciones utiles de format
-const { combine, timestamp, label, printf, colorize, prettryPrint} = format
 
-//creando variable del directorio raiz
+// Desestructurar funciones utiles de format
+const { combine, timestamp, label, printf, colorize, prettyPrint } = format;
+
+// Creando variable del directorio raiz
 const rootdir = path.resolve(process.cwd());
 
-//creando directorio de logs
-const logsDir = path.join(rootdir,"logs");
-if (!fs.existsSync(logsDir)){
-  fs.mkdirSync(logsDir,{recursive:true})
+
+// Creando directorio de Logs
+const logsDir = path.join(rootdir, 'logs');
+if (!fs.existsSync(logsDir)) {
+  fs.mkdirSync(logsDir, { recursive: true });
 }
 
-//Definiendo esquema de colores
-const colors ={
-  error:'red',
-  warn:'yellow',
-  info:'green',
-  http:'magenta',
-  debug:'blue',
-}
 
-//agregando ese esquema a winston
+// Definiendo esquema de colores
+const colors = {
+  error: 'red',
+  warn: 'yellow',
+  info: 'green',
+  http: 'magenta',
+  debug: 'blue',
+};
+
+// Agregando ese esquema a winston
 winston.addColors(colors);
 
+// Creando plantillas para los formatos
+
+// Formato de consola
 const myConsoleFormat = combine(
-  //colores del formato
-  colorize({all:true}),
-  //agregando una etiqueta
-  label({label:'🎙:'}),
-  //agregando fecha
-  timestamp({format:"DD-MM-YYYY HH:mm:ss"}),
-  //funcion de impresion
-  printf((info)=>`${info.level} 🔺${info.label} 🔺 ${info.timestamp} 🔺 ${info.message}`)
-)
+  // Colores del formato
+  colorize({ all: true }),
+  // Agregando una etiqueta
+  label({ label: '📢: ' }),
+  // Agregando fecha
+  timestamp({ format: 'DD-MM-YYYY HH:mm:ss' }),
+  // Funcion de impresion
+  printf((info) => `${info.level} ► ${info.label} ► ${info.timestamp} ► ${info.message}`),
+);
+
+// Formato para los archivos JSON
 
 const myFileFormat = combine(
-  //retirar color
+  // Retirar colorizacion
   format.uncolorize(),
-  //agregar fecha
+  // Agregar fecha ISO
   timestamp(),
-  //salida
+  // Salida
   format.json(),
 );
 
-//construuyendo y configurando los yransportes 
+// Construyendo y configurando transportes
 const options = {
-  errorFile:{
-    level:"error",
-    filename:path.join(logsDir,"error.log"),
-      maxsize: 5242880, //5MB
-      maxFiles: 2,
-      format: myFileFormat
-  },
-
-  console:{
-    level:"debug",
+  errorFile: {
+    level: 'error',
+    filename: path.join(logsDir, 'error.log'),
+    maxsize: 5242880, // 5MB
+    maxFiles: 2,
+format: myFileFormat,
+},
+  console: {
+    level: 'debug',
     handleExceptions: true,
-    format: myConsoleFormat
-  },
+    format: myConsoleFormat,
+},
 
-  readableFile:{
+readableFile: {
     level: 'info',
-    filename:path.join(logsDir,'readable.log'),
-      maxsize: 5242880, //5MB
-      maxFiles: 2,
-      format: combine(
-        format.uncolorize(),
-        timestamp({format:"DD-MM-YYYY HH:mm:ss"}),
-        prettryPrint(),
-      ),
-  },
+    filename: path.join(logsDir, 'readable.log'),
+    maxsize: 5242880, // 5MB
+    maxFiles: 2,
+format: combine(
+format.uncolorize(),
+      timestamp({ format: 'DD-MM-YYYY HH:mm:ss' }),
+prettyPrint(),
+),
+},
 
-  DailyRotateFile:{
-      level: 'info',
-      filename:path.join(logsDir,'app-%DATE%.log'),
-      datePattern:"YYYY-MM-DD",
-      zippedArchive: true,
-      maxsize: 5242880, //5MB
-      maxFiles: 2,
-      format:myFileFormat
-  }
+  dailyRotateFile: {
+level: 'info',
+    filename: path.join(logsDir, 'app-%DATE%.log'),
+datePattern: 'YYYY-MM-DD',
+zippedArchive: true,
+    maxsize: 5242880, // 5MB
+    maxFiles: 2,
+    format: myFileFormat,
+  },
 };
 
-//CREANDO EL LOGGER
+//Creando el logger
+// Creando el logger
 const logger = winston.createLogger({
-  transports:[
-    new DailyRotateFile(options.DailyRotateFile),
-    new winston.transport.File(options.readableFile),
-    new winston.transport.File(options.errorFile),
-    new winston.transport.Console(options.console),
-  ],
-
-  exceptionHandlers:[
-    new winston.transport.File({
-      filename:path.join(logsDir,"exceptions.log"),
+transports: [
+new DailyRotateFile(options.dailyRotateFile),
+new winston.transports.File(options.readableFile),
+new winston.transports.File(options.errorFile),
+    new winston.transports.Console(options.console),
+],
+exceptionHandlers: [
+    new winston.transports.File({
+      filename: path.join(logsDir, 'exceptions.log'),
+    }),
+],
+rejectionHandlers: [
+ new winston.transports.File({
+      filename: path.join(logsDir, 'rejections.log'),
     }),
   ],
-  rejectionHandlers:[
-    new winston.transport.File({
-      filename:path.join(logsDir,"rejections.log"),
-    }),
-  ],
-  exitOnError:false,
+  exitOnError: false,
 });
 
-
-//exportamos el logo 
-
+// Exportamos
 export default logger;

@@ -1,76 +1,93 @@
 
- // FUNCION PARA MANEJAR ERRORES
+// Funcion para manejar errores en la aplicacion
 import createError from 'http-errors';
-// IMPORTA EL FRAMEWORK EXPRESS
+
+// Importar el framework express
 import express from 'express';
-// IMPORTA LOS MODULOS PARA MANEJAR RUTAS
+
+// Importa modulos para manejar rutas
 import path, { dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
-// IMPORTA EL MODULO PARA MANEJAR COOKIES
+// Importa modulos para manejar cookies
 import cookieParser from 'cookie-parser';
-// IMPORTA EL MODULO PARA MANEJAR LOGS
+
+// Importa modulos para manejar logs
 import morgan from 'morgan';
+//Importando biblioteca de debug 👍
+// Importando biblioteca de debug
 import createDebug from 'debug';
-// IMPORTA HANDLEBARS
+
+// Imports para crear Dirname
+import { fileURLToPath } from 'node:url';
+// Importando el template engine Handlebars
 import hbs from 'hbs';
-// IMPORTA LAS RUTAS DE LA APLICACION
-import indexRouter from '#routes/index.js';
+import  indexRouter from '#routes/index.js';
+// Importar las rutas de la aplicacion
+
 import usersRouter from '#routes/users.js';
-// IMPORTA LOS HELPERS DE VITE
-import { registerViteHelpers } from './lib/vite.js';
+// Importando el registrador del helper
+import { registerViteHelper } from './lib/vite.js';
+// Importando la configuracion de winston logger
+import logger from './lib/winston.js';
 
-const debug = createDebug('dwssr-2026:server:');
 
-// CREA LAS VARIABLES DE RUTA
+// Creacion del objeto Debug
+const debug = createDebug('dwssr-2026b:server');
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
-// CREA UNA INSTANCIA DE EXPRESS
+// Crear la aplicacion express
+debug('🔨 Creando backend');
 const app = express();
 
-// CONFIGURACION DEL MOTOR DE VISTAS
+// Configurar el motor de vistas con hbs
 app.set('views', path.join(__dirname, 'views'));
 app.set('view engine', 'hbs');
+// Registro Helper
+registerViteHelper(hbs);
 
-// REGISTRA EL HELPER DE VITE
-registerViteHelpers(hbs);
-
-debug('🔨 creando backend');
-
-// CONFIGURACION DE MIDDLEWARES
+// Configurar middlewares de la aplicacion
 app.use(morgan('dev'));
+app.use(
+  morgan('dev', {
+    stream: {
+      write: (msg) => logger.info(msg.trim()),
+    },
+  }),
+);
+
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 app.use(cookieParser());
 
-// ARCHIVOS ESTATICOS PARA PRODUCCION
+// Archivos estaticos para produccion
 if (process.env.NODE_ENV === 'production') {
-  app.use(express.static(path.join(__dirname, '..', 'dist')));
+app.use(express.static(path.join(__dirname, '..', 'dist')));
 }
 
-// CONFIGURACION DE ARCHIVOS ESTATICOS PUBLICOS
-debug('🔨 creando servidor de archivos estaticos');
+// Configurar la carpeta de archivos estaticos
+debug('🔨 Creando servidor de Archivos Estáticos');
 app.use(express.static(path.join(__dirname, '..', 'public')));
 
-// CONFIGURACION DE RUTAS
-debug('🔨 registrando rutas');
+
+// Registramos las rutas de la aplicacion
+debug('🛣️ Registrando rutas');
 app.use('/', indexRouter);
 app.use('/users', usersRouter);
 
-// CAPTURA DE ERRORES 404
+// Capturamos errores 404 y los enviamos al manejador de errores
 app.use((req, res, next) => {
-  next(createError(404));
+next(createError(404));
 });
 
-// MANEJADOR DE ERRORES
+// Manejador de errores
 app.use((err, req, res, _next) => {
-  // MUESTRA EL ERROR SOLO EN DESARROLLO
-  res.locals.message = err.message;
-  res.locals.error = req.app.get('env') === 'development' ? err : {};
+  // set locals, only providing error in development
+res.locals.message = err.message;
+res.locals.error = req.app.get('env') === 'development' ? err : {};
 
-  // RENDERIZA LA PAGINA DE ERROR
-  res.status(err.status || 500);
-  res.render('error');
+  // render the error page
+res.status(err.status || 500);
+res.render('error');
 });
 
 export default app;
