@@ -18,7 +18,7 @@ import morgan from 'morgan';
 import { fileURLToPath } from 'node:url';
 // Importando el template engine Handlebars
 import hbs from 'hbs';
-import  indexRouter from '#routes/index.js';
+import  homeRouter from '#routes/index.js';
 // Importar las rutas de la aplicacion
 
 import usersRouter from '#routes/users.js';
@@ -71,7 +71,7 @@ app.use(express.static(path.join(__dirname, '..', 'public')));
 // Registramos las rutas de la aplicacion
 //debug('🛣️ Registrando rutas');
 logger.info('🛣️ Registrando rutas');
-app.use('/', indexRouter);
+app.use('/', homeRouter);
 app.use('/users', usersRouter);
 
 // Capturamos errores 404 y los enviamos al manejador de errores
