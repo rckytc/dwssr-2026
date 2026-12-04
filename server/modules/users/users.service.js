@@ -1,5 +1,5 @@
-import findAllUsers from './users.model.js';
+import { findAllUsers } from "./users.model.js";
 
-export default function listUsers(){
+export function listUsers() {
   return findAllUsers();
 }

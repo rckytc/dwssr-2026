@@ -1,6 +1,5 @@
-import express from 'express'
-
-import getUsers from './users.controller.js'
+import express from "express";
+import { getUsers } from "./users.controller.js";
 
 const usersRouter = express.Router();
 
