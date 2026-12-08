@@ -1,8 +1,18 @@
-import express from "express";
-import { getUsers } from "./users.controller.js";
+import express from 'express';
+import { getUsers, login, logout, register } from './users.controller.js';
 
-const usersRouter = express.Router();
+const router = express.Router();
 
-usersRouter.get("/", getUsers);
+// GET '/users/login'
+router.get('/login', login);
 
-export default usersRouter;
+// GET '/users/logout'
+router.get('/logout', logout);
+
+// GET '/users/register'
+router.get('/register', register);
+
+// GET '/users'
+router.get('/', getUsers);
+
+export default router;

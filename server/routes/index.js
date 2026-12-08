@@ -1,18 +1,36 @@
-import express from 'express';
+import homeRouter from '../modules/home/home.routes.js';
+import usersRouter from '../modules/users/users.routes.js';
+import projectsRouter from '../modules/projects/projects.routes.js';
 
-const router = express.Router();
+const domainRoutes = [
+  { basePath: '/', router: homeRouter, enabled: true },
+  { basePath: '/users', router: usersRouter, enabled: true },
+  { basePath: '/projects', router: projectsRouter, enabled: true },
+];
 
-let counter = 0;
-const numbers = [1, 2, 3, 4, 5];
+function validateRouteConfig(route, index) {
+  const { basePath, router, enabled } = route;
 
-/* GET home page. */
-router.get('/', (req, res, _next) => {
-  counter++;
-  res.render('index', {
-    title: 'ricardo toledo cano',
-    counter,
-    numbers,
-  });
-});
+  if (typeof basePath !== 'string' || basePath.length === 0) {
+    throw new TypeError(`domainRoutes[${index}].basePath debe ser un string no vacío`);
+  }
 
-export default router;
+  if (typeof router !== 'function') {
+    throw new TypeError(`domainRoutes[${index}].router debe ser un router/middleware de Express`);
+  }
+
+  if (enabled !== undefined && typeof enabled !== 'boolean') {
+    throw new TypeError(`domainRoutes[${index}].enabled debe ser boolean cuando se define`);
+  }
+}
+
+export function addRoutes(app) {
+  for (const [index, route] of domainRoutes.entries()) {
+    validateRouteConfig(route, index);
+
+    const { basePath, router, enabled = true } = route;
+    if (!enabled) continue;
+
+    app.use(basePath, router);
+  }
+}
