@@ -7,26 +7,8 @@
 </head>
 
 <body>
-  <!-- Barra de navegación -->
-  <nav class="navbar bg-primary text-primary-content shadow-md">
-    <div class="navbar-start">
-      <a href="/" class="btn btn-ghost gap-2">
-        <img
-          src="https://cdn-icons-png.flaticon.com/512/1006/1006363.png"
-          alt="Logo TICs"
-          class="h-8 w-8 rounded"
-        />
-        <span class="text-xl font-bold tracking-wide">DWSSR</span>
-      </a>
-    </div>
-    <div class="navbar-end">
-      <ul class="menu menu-horizontal px-1 gap-1">
-        <li><a href="#" class="hover:text-accent font-medium">Oper 1</a></li>
-        <li><a href="#" class="hover:text-accent font-medium">Oper 2</a></li>
-        <li><a href="#" class="hover:text-accent font-medium">Oper 3</a></li>
-      </ul>
-    </div>
-  </nav>
+  {{!-- Llamando a la vista parcial de la barra de navegación --}}
+  {{> _navbar }}
 
   <!-- Contenido principal -->
   <main class="p-8">
