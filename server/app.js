@@ -18,7 +18,7 @@ const app = express();
 
 app.set("views", path.join(__dirname, "views"));
 app.set("view engine", "hbs");
-
+app.set('view options', { layout: 'layouts/main' });
 registerViteHelpers(hbs);
 
 debug("🔨 creando backend");
